@@ -1,5 +1,9 @@
+export { auth } from "./config/firebase";
+
 export { Routes } from "./config/routes";
+
 export { cn } from "./lib/utils";
+
 export { Button } from "./ui/button";
 export { Input } from "./ui/input";
 export {
@@ -9,3 +13,4 @@ export {
   CardHeader,
   CardFooter,
 } from "./ui/card";
+export { Toaster } from "./ui/sonner";

@@ -1,6 +1,8 @@
+import { signin, signup } from "@/features/auth"
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Routes } from "@/shared"
-import { useState, type ChangeEventHandler } from "react"
+import { useState, type ChangeEventHandler, type FormEventHandler } from "react"
 import { Link } from "react-router"
+import { toast } from "sonner"
 
 type SignFormProps = {
     location: "signin" | "signup"
@@ -12,6 +14,7 @@ export const SignForm = ({ location }: SignFormProps) => {
         email: "",
         password: ""
     })
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleChange: ChangeEventHandler<HTMLInputElement> = (e) => {
         setFormFields({
@@ -20,7 +23,37 @@ export const SignForm = ({ location }: SignFormProps) => {
         })
     }
 
-    const handleSubmit = () => {
+    const handleSubmit: FormEventHandler = (e) => {
+        e.preventDefault();
+        if (formFields.password.length < 6) {
+            toast("❌Пароль должен содержать не менее 6 символов!");
+            return;
+        }
+        setIsLoading(true);
+        if (location === "signup") {
+            signup(formFields.email, formFields.password)
+                .then(() => {
+                    toast("✅ Регистрация прошла успешно!");
+                })
+                .catch(err => {
+                    if (err.message) {
+                        toast(err.message);
+                    }
+                })
+                .finally(() => setIsLoading(false))
+        }
+        else if (location === "signin") {
+            signin(formFields.email, formFields.password)
+                .then(() => {
+                    toast("✅ Аутентификация прошла успешно!");
+                })
+                .catch(err => {
+                    if (err.message) {
+                        toast(err.message);
+                    }
+                })
+                .finally(() => setIsLoading(false))
+        }
 
     }
 
@@ -39,16 +72,24 @@ export const SignForm = ({ location }: SignFormProps) => {
                         name="email"
                         onChange={handleChange}
                         placeholder="Введите email"
+                        required
                     />
                     <Input
                         type="password"
                         name="password"
                         onChange={handleChange}
                         placeholder="Введите пароль"
+                        required
                     />
                     <Button type="submit" className="w-full cursor-pointer">
-                        {location === "signin" && "Войти"}
-                        {location === "signup" && "Зарегистрироваться"}
+                        {
+                            isLoading
+                                ? "Обработка..."
+                                : <>
+                                    {location === "signin" && "Войти"}
+                                    {location === "signup" && "Зарегистрироваться"}
+                                </>
+                        }
                     </Button>
                 </form>
                 {
