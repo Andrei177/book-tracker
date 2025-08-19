@@ -1,3 +1,5 @@
+import { useBooksStore, useUserBooksStore } from "@/entities/book"
+import { useUserStore } from "@/entities/user"
 import { logout } from "@/features/auth"
 import { Button, Routes } from "@/shared"
 import { Link } from "react-router"
@@ -5,9 +7,19 @@ import { toast } from "sonner"
 
 export const Navbar = () => {
 
+    const { setIsAuth, setEmail } = useUserStore();
+    const setBooks = useBooksStore(state => state.setBooks);
+    const setUserBooks = useUserBooksStore(state => state.setUserBooks);
+
     const handleLogout = () => {
         logout()
-            .then(() => toast("✅ Успешно вышли из аккаунта"))
+            .then(() => {
+                setIsAuth(false);
+                setEmail("");
+                setBooks([]);
+                setUserBooks([]);
+                toast("✅ Успешно вышли из аккаунта")
+            })
             .catch(err => {
                 if (err.message) {
                     toast(err.message);

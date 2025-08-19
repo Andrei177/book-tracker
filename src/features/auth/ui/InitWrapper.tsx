@@ -1,16 +1,17 @@
 import { fetchBooks, fetchUserBooks, useBooksStore, useUserBooksStore } from "@/entities/book"
-import { auth } from "@/shared"
+import { useUserStore } from "@/entities/user";
 import { useEffect, type PropsWithChildren } from "react"
 import { toast } from "sonner";
 
 export const InitWrapper = ({ children }: PropsWithChildren) => {
 
+    const { isAuth, email } = useUserStore();
     const { setBooks } = useBooksStore();
     const { setUserBooks } = useUserBooksStore();
 
     useEffect(() => {
         const getFirstBooks = async () => {
-            if (auth.currentUser) {
+            if (isAuth) {
                 try {
                     const response = await fetchBooks(6);
                     setBooks(response.books);
@@ -23,9 +24,9 @@ export const InitWrapper = ({ children }: PropsWithChildren) => {
             }
         }
         const getFirstUserBooks = async () => {
-            if (auth.currentUser?.email) {
+            if (isAuth) {
                 try {
-                    const response = await fetchUserBooks(auth.currentUser.email);
+                    const response = await fetchUserBooks(email);
                     setUserBooks(response);
                 }
                 catch (err) {
@@ -38,7 +39,7 @@ export const InitWrapper = ({ children }: PropsWithChildren) => {
 
         getFirstBooks();
         getFirstUserBooks();
-    }, [setBooks, setUserBooks])
+    }, [isAuth, email, setBooks, setUserBooks])
 
     return (
         <>
