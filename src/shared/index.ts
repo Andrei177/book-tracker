@@ -1,4 +1,5 @@
 export { auth } from "./config/firebase";
+export { db } from "./config/firebase";
 
 export { Routes } from "./config/routes";
 
@@ -12,5 +13,6 @@ export {
   CardTitle,
   CardHeader,
   CardFooter,
+  CardDescription,
 } from "./ui/card";
 export { Toaster } from "./ui/sonner";

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { isSignPage } from '../lib/isSignPage'
 import { Navbar } from '@/widgets/navbar'
+import { InitWrapper } from './InitWrapper'
 
 export const AuthWrapper = () => {
     const [isLoading, setIsLoading] = useState(true);
@@ -43,7 +44,9 @@ export const AuthWrapper = () => {
         <>
             <Toaster position='top-center' />
             {auth.currentUser?.email && <Navbar />}
-            <Outlet />
+            <InitWrapper>
+                <Outlet />
+            </InitWrapper>
         </>
     )
 }

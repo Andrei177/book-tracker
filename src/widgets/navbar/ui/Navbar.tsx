@@ -16,7 +16,7 @@ export const Navbar = () => {
     }
 
     return (
-        <nav className='sticky w-screen p-2.5 border-b-3 border-b-gray'>
+        <nav className='sticky w-full p-2.5 border-b-3 border-b-gray'>
             <ul className="list-none flex items-center justify-evenly w-full">
                 <li>
                     <Button variant={'link'} className="text-lg">

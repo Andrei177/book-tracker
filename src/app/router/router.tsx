@@ -3,6 +3,10 @@ import { SignIn } from "@/pages/signin";
 import { Routes } from "@/shared";
 import { AuthWrapper } from "@/features/auth";
 import { SignUp } from "@/pages/signup";
+import { Books } from "@/pages/books";
+import { Profile } from "@/pages/profile";
+import { BookPage } from "@/pages/book";
+import { NotFound } from "@/pages/not-found";
 
 export const router = createBrowserRouter([
     {
@@ -14,11 +18,11 @@ export const router = createBrowserRouter([
             },
             {
                 path: Routes.PROFILE,
-                element: <h1>Профиль</h1>
+                element: <Profile />
             },
             {
                 path: Routes.BOOKS,
-                element: <h1>Книги</h1>
+                element: <Books />
             },
             {
                 path: Routes.SIGNIN,
@@ -30,13 +34,13 @@ export const router = createBrowserRouter([
             },
             {
                 path: Routes.BOOK,
-                element: <h1>Книга</h1>
+                element: <BookPage />
             },
         ],
 
     },
     {
         path: "*",
-        element: <h1>Страница не найдена</h1>
+        element: <NotFound />
     }
 ])
