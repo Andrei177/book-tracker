@@ -1,0 +1,29 @@
+stages:
+  - lint
+  - install
+  - build
+  - deploy
+image: node:alpine
+lint: 
+  stage: lint
+  script:
+    - npm run lint 
+install:
+  stage: install
+  script: npm install
+  artifacts:
+    paths:
+      - node_modules/
+build:
+  stage: build
+  script: npm run build
+  artifacts:
+    paths: 
+      - dist/
+pages:
+  stage: deploy
+  script:
+    - mv dist public
+  artifacts:
+    paths:
+      - public

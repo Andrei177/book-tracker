@@ -10,9 +10,11 @@ export type Book = {
 
 export type UserBook = {
   id?: string;
-  userEmail: string;
   bookId: string;
+  userEmail: string;
   bookDetails: Book;
-  status: "reading" | "completed";
+  status: "reading" | "completed" | "none";
   userRating: number;
+  createdAt?: Date;
+  updatedAt?: Date;
 };

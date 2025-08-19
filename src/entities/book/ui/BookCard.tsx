@@ -86,7 +86,7 @@ export const BookCard = ({ bookData }: BookCardProps) => {
                                     <span className="text-xs text-gray-500">Ещё нет оценок</span>
                                 )}
                             </div>
-                            {book.avgRating && (
+                            {!!book.avgRating && (
                                 <span className="ml-2 text-sm font-medium text-gray-900">
                                     {book.avgRating.toFixed(1)}
                                 </span>

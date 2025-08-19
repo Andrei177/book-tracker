@@ -2,7 +2,8 @@ import { useBooksStore, useUserBooksStore } from "@/entities/book"
 import { useUserStore } from "@/entities/user"
 import { logout } from "@/features/auth"
 import { Button, Routes } from "@/shared"
-import { Link } from "react-router"
+import { LogOut } from "lucide-react"
+import { NavLink } from "react-router"
 import { toast } from "sonner"
 
 export const Navbar = () => {
@@ -32,20 +33,21 @@ export const Navbar = () => {
             <ul className="list-none flex items-center justify-evenly w-full">
                 <li>
                     <Button variant={'link'} className="text-lg">
-                        <Link to={Routes.PROFILE}>
+                        <NavLink to={Routes.PROFILE}>
                             Профиль
-                        </Link>
+                        </NavLink>
                     </Button>
                 </li>
                 <li>
                     <Button variant={'link'} className="text-lg">
-                        <Link to={Routes.BOOKS}>
+                        <NavLink to={Routes.BOOKS}>
                             Книги
-                        </Link>
+                        </NavLink>
                     </Button>
                 </li>
                 <li>
                     <Button onClick={handleLogout} className="cursor-pointer text-lg">
+                        <LogOut className="mr-2 h-4 w-4" />
                         Выйти
                     </Button>
                 </li>

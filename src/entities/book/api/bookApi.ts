@@ -172,7 +172,6 @@ export const fetchUserBooks = async (userEmail: string) => {
       const data = doc.data();
       const userBook: UserBook = {
         id: doc.id,
-        userEmail: data.userEmail,
         bookId: data.bookId,
         status: data.status,
         userRating: data.userRating,
@@ -185,6 +184,7 @@ export const fetchUserBooks = async (userEmail: string) => {
           imgUrl: "",
           totalRatings: 0,
         },
+        userEmail,
       };
       userBooks.push(userBook);
 
@@ -225,10 +225,10 @@ export const addBookToUser = async (userEmail: string, bookId: string) => {
     }
 
     const newUserBook: Omit<UserBookDocData, "createdAt" | "updatedAt"> = {
-      userEmail,
       bookId,
       status: "reading",
       userRating: 0,
+      userEmail,
     };
 
     await addDoc(userBooksRef, {
@@ -252,6 +252,7 @@ export const addBookToUser = async (userEmail: string, bookId: string) => {
 export const updateBookStatus = async (
   userBookId: string,
   status: "reading" | "completed",
+  userEmail: string,
   rating?: number
 ) => {
   try {
@@ -273,7 +274,7 @@ export const updateBookStatus = async (
       const userBookData = userBookSnap.data() as UserBookDocData;
       const bookId = userBookData.bookId;
       if (bookId) {
-        await rateBook(bookId, userBookData.userEmail, rating);
+        await rateBook(bookId, userEmail, rating);
       }
     }
 

@@ -16,3 +16,5 @@ export {
   CardDescription,
 } from "./ui/card";
 export { Toaster } from "./ui/sonner";
+export { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+export { StarRating } from "./ui/star-rating";

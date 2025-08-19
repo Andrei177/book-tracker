@@ -9,3 +9,4 @@ export {
   fetchUserBooks,
   rateBook,
 } from "./api/bookApi";
+export type { UserBook } from "./model/types";
