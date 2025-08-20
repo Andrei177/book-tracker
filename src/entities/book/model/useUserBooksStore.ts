@@ -3,6 +3,8 @@ import type { UserBook } from "./types";
 
 interface IUserBooksStore {
   userBooks: UserBook[];
+  isLoading: boolean;
+  setIsLoading: (bool: boolean) => void;
   setUserBooks: (books: UserBook[]) => void;
   addUserBook: (book: UserBook) => void;
   updateUserBook: (bookId: string, update: Partial<UserBook>) => void;
@@ -12,6 +14,10 @@ interface IUserBooksStore {
 
 export const useUserBooksStore = create<IUserBooksStore>((set, get) => ({
   userBooks: [],
+
+  isLoading: false,
+
+  setIsLoading: (bool) => set({ isLoading: bool }),
 
   setUserBooks: (books) => set({ userBooks: books }),
 

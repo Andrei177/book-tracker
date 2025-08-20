@@ -114,6 +114,9 @@ export const rateBook = async (
       updatedAt: new Date(),
     });
 
+    let newAvg = 0;
+    let totalRates = 0;
+
     await runTransaction(db, async (transaction) => {
       const bookRef = doc(db, "books", bookId);
       const bookSnap = await transaction.get(bookRef);
@@ -124,30 +127,27 @@ export const rateBook = async (
 
       const bookData = bookSnap.data() as BookDocData;
       const currentAvg = bookData.avgRating || 0;
-      const totalRates = bookData.totalRatings || 0;
+      totalRates = bookData.totalRatings || 0;
 
-      const userBookData = userBookDoc.data() as UserBookDocData;
-      const oldRating = userBookData.userRating || 0;
-      const isUpdate = oldRating !== 0;
+      newAvg = (currentAvg * totalRates + rating) / (totalRates + 1);
 
-      let newAvg: number;
-      let newTotal: number;
-
-      if (isUpdate) {
-        newTotal = totalRates;
-        newAvg = (currentAvg * totalRates - oldRating + rating) / totalRates;
-      } else {
-        newTotal = totalRates + 1;
-        newAvg = (currentAvg * totalRates + rating) / newTotal;
-      }
+      // if (isUpdate) {
+      //   newTotal = totalRates;
+      //   newAvg = (currentAvg * totalRates - oldRating + rating) / totalRates;
+      // } else {
+      //   newTotal = totalRates + 1;
+      //   newAvg = (currentAvg * totalRates + rating) / newTotal;
+      // }
 
       transaction.update(bookRef, {
         avgRating: Number(newAvg.toFixed(1)),
-        totalRatings: newTotal,
+        totalRatings: totalRates + 1,
       });
     });
-
-    return { success: true };
+    return {
+      avgRating: Number(newAvg.toFixed(1)),
+      totalRatings: totalRates + 1,
+    };
   } catch (err) {
     if (err instanceof FirebaseError) {
       throw new Error(`❌Ошибка оценки книги: ${err.message}`);
@@ -157,6 +157,26 @@ export const rateBook = async (
       throw new Error("❌Непредвиденная ошибка при оценке книги");
     }
   }
+};
+
+export const removeRate = async (bookId: string, ratingForRemove: number) => {
+  const bookRef = doc(db, "books", bookId);
+  const bookSnap = await getDoc(bookRef);
+  const bookData = bookSnap.data() as BookDocData;
+
+  const newAvg =
+    (Math.floor(bookData.avgRating * bookData.totalRatings) - ratingForRemove) /
+      (bookData.totalRatings - 1) || 0;
+
+  updateDoc(bookRef, {
+    avgRating: Number(newAvg.toFixed(1)),
+    totalRatings: bookData.totalRatings - 1,
+  });
+
+  return {
+    avgRating: Number(newAvg.toFixed(1)),
+    totalRatings: bookData.totalRatings - 1,
+  };
 };
 
 export const fetchUserBooks = async (userEmail: string) => {
@@ -170,6 +190,7 @@ export const fetchUserBooks = async (userEmail: string) => {
 
     querySnapshot.forEach((doc) => {
       const data = doc.data();
+
       const userBook: UserBook = {
         id: doc.id,
         bookId: data.bookId,
@@ -231,13 +252,15 @@ export const addBookToUser = async (userEmail: string, bookId: string) => {
       userEmail,
     };
 
-    await addDoc(userBooksRef, {
+    const responseAddToUser = await addDoc(userBooksRef, {
       ...newUserBook,
       createdAt: new Date(),
       updatedAt: new Date(),
     });
 
-    return { success: true };
+    return {
+      userBookId: responseAddToUser.id,
+    };
   } catch (err) {
     if (err instanceof FirebaseError) {
       throw new Error(`❌Ошибка добавления книги: ${err.message}`);
@@ -253,7 +276,7 @@ export const updateBookStatus = async (
   userBookId: string,
   status: "reading" | "completed",
   userEmail: string,
-  rating?: number
+  rating: number
 ) => {
   try {
     const userBookRef = doc(db, "userBooks", userBookId);
@@ -269,16 +292,34 @@ export const updateBookStatus = async (
 
     await updateDoc(userBookRef, updateData);
 
-    if (status === "completed" && rating !== undefined) {
-      const userBookSnap = await getDoc(userBookRef);
-      const userBookData = userBookSnap.data() as UserBookDocData;
-      const bookId = userBookData.bookId;
-      if (bookId) {
-        await rateBook(bookId, userEmail, rating);
+    const userBookSnap = await getDoc(userBookRef);
+    const userBookData = userBookSnap.data() as UserBookDocData;
+    const bookId = userBookData.bookId;
+
+    let newAvgRating = 0;
+    let newTotal = 0;
+
+    if (bookId) {
+      if (status === "reading") {
+        const { avgRating, totalRatings } = await removeRate(bookId, rating);
+        newAvgRating = avgRating;
+        newTotal = totalRatings;
+      } else if (status === "completed" && rating !== undefined) {
+        const { avgRating, totalRatings } = await rateBook(
+          bookId,
+          userEmail,
+          rating
+        );
+        newAvgRating = avgRating;
+        newTotal = totalRatings;
       }
     }
 
-    return { success: true };
+    return {
+      success: true,
+      newAvgRating,
+      newTotal,
+    };
   } catch (err) {
     if (err instanceof FirebaseError) {
       throw new Error(`❌Ошибка обновления статуса: ${err.message}`);

@@ -1,9 +1,9 @@
 import { BooksList, useUserBooksStore } from "@/entities/book";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, auth, Avatar, AvatarFallback, AvatarImage } from "@/shared";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, auth, Avatar, AvatarFallback, AvatarImage, Loader } from "@/shared";
 import { BookOpen } from "lucide-react";
 
 export const Profile = () => {
-    const { userBooks } = useUserBooksStore();
+    const { userBooks, isLoading } = useUserBooksStore();
 
     const avatarFallback = auth.currentUser?.email
         ? auth.currentUser.email[0].toUpperCase()
@@ -46,7 +46,11 @@ export const Profile = () => {
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <BooksList books={userBooks} />
+                                {
+                                    isLoading
+                                        ? <Loader />
+                                        : <BooksList books={userBooks} />
+                                }
                             </CardContent>
                         </Card>
                     </div>

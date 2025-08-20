@@ -1,10 +1,10 @@
 import { BooksList, useBooksStore } from "@/entities/book";
-import { Card, CardContent, Input } from "@/shared";
+import { Card, CardContent, Input, Loader } from "@/shared";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 export const Books = () => {
-    const { books } = useBooksStore();
+    const { books, isLoading } = useBooksStore();
     const [searchQuery, setSearchQuery] = useState("");
 
     const filteredBooks = useMemo(() => books.filter(book =>
@@ -37,19 +37,11 @@ export const Books = () => {
                 </div>
                 <Card>
                     <CardContent className="p-6">
-                        {filteredBooks.length > 0
-                            ? <BooksList books={filteredBooks} />
-                            : (
-                                <div className="text-center py-12">
-                                    <div className="mx-auto w-24 h-24 rounded-full bg-muted flex items-center justify-center mb-4">
-                                        <Search className="h-10 w-10 text-muted-foreground" />
-                                    </div>
-                                    <h3 className="text-lg font-medium mb-2">Книги не найдены</h3>
-                                    <p className="text-muted-foreground">
-                                        Попробуйте изменить поисковый запрос или фильтры
-                                    </p>
-                                </div>
-                            )}
+                        {
+                            isLoading
+                                ? <Loader />
+                                : <BooksList books={filteredBooks} />
+                        }
                     </CardContent>
                 </Card>
             </div>

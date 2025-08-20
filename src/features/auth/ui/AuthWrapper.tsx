@@ -18,14 +18,12 @@ export const AuthWrapper = () => {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             if (user?.email) {
-                console.log(user.email, "АВТОРИЗОВАН ЗНАЧИТ") // убрать потом
                 setEmail(user.email);
                 setIsAuth(true);
                 if (isSignPage(pathname)) {
                     navigate(Routes.PROFILE);
                 }
             } else {
-                console.log("НЕ АВТОРИЗОВАН") // убрать потом
                 setEmail("");
                 setIsAuth(false);
                 if (!isSignPage(pathname)) {

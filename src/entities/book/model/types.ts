@@ -4,7 +4,7 @@ export type Book = {
   description: string;
   imgUrl: string;
   authorName: string;
-  avgRating: number | null;
+  avgRating: number;
   totalRatings: number;
 };
 

@@ -1,33 +1,31 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router";
 import { useBooksStore, useUserBooksStore, type Book, type UserBook } from "@/entities/book";
-import { Button, StarRating } from "@/shared";
+import { Button, Loader, Modal, StarRating } from "@/shared";
 import { useUserStore } from "@/entities/user";
 import { updateBookStatus, addBookToUser } from "@/entities/book/api/bookApi";
 import { toast } from "sonner";
 
 export const BookPage = () => {
     const { bookId } = useParams<{ bookId: string }>();
+
     const { email } = useUserStore();
-    const { userBooks, addUserBook, updateUserBook } = useUserBooksStore();
-    const { books } = useBooksStore();
+    const { userBooks, addUserBook, updateUserBook, isLoading: isUserBooksLoading } = useUserBooksStore();
+    const { books, isLoading: isBooksLoading, updateBook } = useBooksStore();
 
     const [book, setBook] = useState<Book | null>(null);
     const [userBookInfo, setUserBookInfo] = useState<UserBook | null>(null);
-    const [loading, setLoading] = useState(true);
     const [showRatingModal, setShowRatingModal] = useState(false);
     const [tempRating, setTempRating] = useState(0);
+    const [isLoadingReq, setIsLoadingReq] = useState(false);
 
     useEffect(() => {
         if (!bookId) return;
-
-        setLoading(true);
 
         const userBook = userBooks.find(ub => ub.bookId === bookId);
         if (userBook) {
             setBook(userBook.bookDetails);
             setUserBookInfo(userBook);
-            setLoading(false);
             return;
         }
 
@@ -35,22 +33,22 @@ export const BookPage = () => {
         if (generalBook) {
             setBook(generalBook);
             setUserBookInfo(null);
-            setLoading(false);
             return;
         }
 
         setBook(null);
         setUserBookInfo(null);
-        setLoading(false);
     }, [bookId, books, userBooks]);
 
     const handleAddToCollection = async () => {
         if (!bookId || !email) return;
 
         try {
-            await addBookToUser(email, bookId);
+            setIsLoadingReq(true);
+            const { userBookId } = await addBookToUser(email, bookId);
 
             const newUserBook: UserBook = {
+                id: userBookId,
                 bookId: bookId,
                 bookDetails: book!,
                 status: "reading",
@@ -64,6 +62,9 @@ export const BookPage = () => {
         } catch (error) {
             console.error("Ошибка при добавлении книги:", error);
             toast("❌Не удалось добавить книгу в коллекцию");
+        }
+        finally {
+            setIsLoadingReq(false);
         }
     };
 
@@ -80,21 +81,29 @@ export const BookPage = () => {
         }
 
         try {
-            await updateBookStatus(userBookInfo.id!, newStatus, email);
+            setIsLoadingReq(true);
+            const { newAvgRating, newTotal } = await updateBookStatus(userBookInfo.id!, newStatus, email, userBookInfo.userRating);
 
             updateUserBook(bookId!, {
                 ...userBookInfo,
-                status: newStatus
+                status: newStatus,
+                bookDetails: {
+                    ...userBookInfo.bookDetails,
+                    avgRating: newAvgRating,
+                    totalRatings: newTotal
+                }
             });
-
-            setUserBookInfo(prev => ({
-                ...prev!,
-                status: newStatus
-            }));
+            updateBook(bookId!, {
+                avgRating: newAvgRating,
+                totalRatings: newTotal
+            })
             toast("✅Статус чтения книги успешно изменён")
         } catch (error) {
             console.error("Ошибка при изменении статуса:", error);
             toast("❌Не удалось изменить статус книги, попробуйте ещё раз");
+        }
+        finally {
+            setIsLoadingReq(false);
         }
     };
 
@@ -102,7 +111,9 @@ export const BookPage = () => {
         if (!userBookInfo || !email) return;
 
         try {
-            await updateBookStatus(
+            setIsLoadingReq(true);
+
+            const { newAvgRating, newTotal } = await updateBookStatus(
                 userBookInfo.id!,
                 "completed",
                 email,
@@ -111,27 +122,34 @@ export const BookPage = () => {
             updateUserBook(bookId!, {
                 ...userBookInfo,
                 status: "completed",
-                userRating: tempRating
+                userRating: tempRating,
+                bookDetails: {
+                    ...userBookInfo.bookDetails,
+                    avgRating: newAvgRating,
+                    totalRatings: newTotal
+                }
             });
 
-            setUserBookInfo(prev => ({
-                ...prev!,
-                status: "completed",
-                userRating: tempRating
-            }));
+            updateBook(bookId!, {
+                avgRating: newAvgRating,
+                totalRatings: newTotal
+            })
 
             setShowRatingModal(false);
-            toast("✅Оценка книги прошла успешно")
+            toast("✅Оценка книги прошла успешно");
         } catch (error) {
             console.error("Ошибка при оценке книги:", error);
             toast("❌Не удалось оценить книгу");
         }
+        finally {
+            setIsLoadingReq(false);
+        }
     };
 
-    if (loading) {
+    if (isUserBooksLoading || isBooksLoading) {
         return (
-            <div className="flex justify-center items-center h-screen">
-                <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+            <div className="pt-7">
+                <Loader />
             </div>
         );
     }
@@ -149,60 +167,37 @@ export const BookPage = () => {
 
     return (
         <>
-            {showRatingModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-md mx-4">
-                        <h3 className="text-xl font-bold mb-4">Оцените книгу</h3>
-                        <p className="mb-4">Как вам книга "{book.title}"?</p>
-
-                        <div className="flex justify-center mb-6">
-                            <StarRating
-                                rating={tempRating}
-                                onRatingChange={setTempRating}
-                                size="large"
-                            />
-                        </div>
-
-                        <div className="flex justify-end space-x-3">
-                            <Button
-                                onClick={() => setShowRatingModal(false)}
-                                className="bg-gray-200 hover:bg-gray-300 text-gray-800"
-                            >
-                                Отмена
-                            </Button>
-                            <Button
-                                onClick={handleConfirmRating}
-                                className="bg-blue-600 hover:bg-blue-700 text-white"
-                                disabled={tempRating === 0}
-                            >
-                                Подтвердить
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
             <div className="max-w-6xl mx-auto px-4 py-8">
                 <div className="flex flex-col md:flex-row gap-8">
                     <div className="md:w-1/3 lg:w-1/4 flex flex-col items-center">
                         <div className="w-full max-w-xs shadow-2xl rounded-xl overflow-hidden transform transition-all hover:scale-[1.02] duration-300">
-                            <img
-                                src={book.imgUrl || "/book-placeholder.jpg"}
-                                alt={book.title}
-                                className="w-full h-auto object-cover aspect-[2/3]"
-                                onError={(e) => {
-                                    e.currentTarget.src = "/book-placeholder.jpg";
-                                }}
-                            />
+                            {
+                                book.imgUrl
+                                    ? <img
+                                        src={book.imgUrl}
+                                        alt={book.title}
+                                        className="w-full h-auto object-cover aspect-[2/3]"
+                                    />
+                                    : <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+                                        <div className="text-center p-4">
+                                            <span className="text-4xl">📚</span>
+                                            <p className="mt-2 text-sm text-gray-500 font-medium">{book.title}</p>
+                                        </div>
+                                    </div>
+                            }
                         </div>
 
                         <div className="mt-6 w-full space-y-4">
                             {!userBookInfo ? (
                                 <Button
                                     onClick={handleAddToCollection}
-                                    className="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg"
+                                    className="w-full py-3 shadow-lg cursor-pointer"
                                 >
-                                    Добавить в мои книги
+                                    {
+                                        isLoadingReq
+                                            ? "Обработка..."
+                                            : "Добавить в мои книги"
+                                    }
                                 </Button>
                             ) : (
                                 <>
@@ -223,11 +218,18 @@ export const BookPage = () => {
 
                                     <Button
                                         onClick={handleChangeStatus}
-                                        className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-lg"
+                                        className="w-full py-3 cursor-pointer text-white font-semibold shadow-lg"
                                     >
-                                        {userBookInfo.status === "reading"
-                                            ? "Отметить как прочитанную"
-                                            : "Вернуть в чтение"}
+                                        {
+                                            isLoadingReq
+                                                ? "Обработка..."
+                                                : <>
+                                                    {userBookInfo.status === "reading"
+                                                        ? "Отметить как прочитанную"
+                                                        : "Вернуть в чтение"}
+                                                </>
+                                        }
+
                                     </Button>
                                 </>
                             )}
@@ -258,6 +260,38 @@ export const BookPage = () => {
                     </div>
                 </div>
             </div>
+            <Modal isShowModal={showRatingModal} setIsShowModal={setShowRatingModal}>
+                <h3 className="text-xl font-bold mb-4">Оцените книгу</h3>
+                <p className="mb-4">Как вам книга "{book.title}"?</p>
+
+                <div className="flex justify-center mb-6">
+                    <StarRating
+                        rating={tempRating}
+                        onRatingChange={setTempRating}
+                        size="large"
+                    />
+                </div>
+
+                <div className="flex justify-end space-x-3">
+                    <Button
+                        onClick={() => setShowRatingModal(false)}
+                        className="bg-gray-200 hover:bg-gray-300 text-gray-800 cursor-pointer"
+                    >
+                        Отмена
+                    </Button>
+                    <Button
+                        onClick={handleConfirmRating}
+                        className="cursor-pointer"
+                        disabled={tempRating === 0}
+                    >
+                        {
+                            isLoadingReq
+                                ? "Обработка..."
+                                : "Подтвердить"
+                        }
+                    </Button>
+                </div>
+            </Modal>
         </>
     );
 };

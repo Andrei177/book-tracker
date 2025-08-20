@@ -6,10 +6,12 @@ import { toast } from "sonner";
 export const InitWrapper = ({ children }: PropsWithChildren) => {
 
     const { isAuth, email } = useUserStore();
-    const { setBooks } = useBooksStore();
-    const { setUserBooks } = useUserBooksStore();
+    const { setBooks, setIsLoading } = useBooksStore();
+    const { setUserBooks, setIsLoading: setIsUserBooksLoading } = useUserBooksStore();
 
     useEffect(() => {
+        setIsLoading(true);
+        setIsUserBooksLoading(true);
         const getFirstBooks = async () => {
             if (isAuth) {
                 try {
@@ -20,6 +22,9 @@ export const InitWrapper = ({ children }: PropsWithChildren) => {
                     if (err instanceof Error && err.message) {
                         toast(err.message);
                     }
+                }
+                finally {
+                    setIsLoading(false);
                 }
             }
         }
@@ -34,12 +39,15 @@ export const InitWrapper = ({ children }: PropsWithChildren) => {
                         toast(err.message);
                     }
                 }
+                finally {
+                    setIsUserBooksLoading(false);
+                }
             }
         }
 
         getFirstBooks();
         getFirstUserBooks();
-    }, [isAuth, email, setBooks, setUserBooks])
+    }, [isAuth, email, setBooks, setUserBooks, setIsLoading, setIsUserBooksLoading])
 
     return (
         <>
