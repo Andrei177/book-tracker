@@ -34,7 +34,7 @@ export const useUserBooksStore = create<IUserBooksStore>((set, get) => ({
   updateUserBook: (bookId, update) =>
     set((state) => ({
       userBooks: state.userBooks.map((book) =>
-        book.bookId === bookId ? { ...book, ...update } : book
+        book.bookId === bookId ? { ...book, ...update } : book,
       ),
     })),
 

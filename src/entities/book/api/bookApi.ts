@@ -25,7 +25,7 @@ interface UserBookDocData extends Omit<UserBook, "id" | "bookDetails"> {
 
 export const fetchBooks = async (
   itemsPerPage: number,
-  lastVisibleBookId?: string
+  lastVisibleBookId?: string,
 ) => {
   try {
     const booksRef = collection(db, "books");
@@ -37,7 +37,7 @@ export const fetchBooks = async (
       q = query(
         booksRef,
         startAfter(bookSnap),
-        limit(itemsPerPage)
+        limit(itemsPerPage),
       ) as Query<BookDocData>;
     } else {
       q = query(booksRef, limit(itemsPerPage)) as Query<BookDocData>;
@@ -100,14 +100,14 @@ export const fetchBookById = async (bookId: string) => {
 export const rateBook = async (
   bookId: string,
   userEmail: string,
-  rating: number
+  rating: number,
 ) => {
   try {
     const userBooksRef = collection(db, "userBooks");
     const q = query(
       userBooksRef,
       where("bookId", "==", bookId),
-      where("userEmail", "==", userEmail)
+      where("userEmail", "==", userEmail),
     );
 
     const querySnapshot = await getDocs(q);
@@ -236,7 +236,7 @@ export const addBookToUser = async (userEmail: string, bookId: string) => {
     const q = query(
       userBooksRef,
       where("userEmail", "==", userEmail),
-      where("bookId", "==", bookId)
+      where("bookId", "==", bookId),
     );
 
     const snapshot = await getDocs(q);
@@ -275,7 +275,7 @@ export const updateBookStatus = async (
   userBookId: string,
   status: "reading" | "completed",
   userEmail: string,
-  rating: number
+  rating: number,
 ) => {
   try {
     const userBookRef = doc(db, "userBooks", userBookId);
@@ -307,7 +307,7 @@ export const updateBookStatus = async (
         const { avgRating, totalRatings } = await rateBook(
           bookId,
           userEmail,
-          rating
+          rating,
         );
         newAvgRating = avgRating;
         newTotal = totalRatings;

@@ -31,7 +31,7 @@ export const signin = async (email: string, password: string) => {
     if (err instanceof FirebaseError) {
       if (err.code === "auth/invalid-credential") {
         throw new Error(
-          "❌Неверные почта или пароль или пользователя не существует"
+          "❌Неверные почта или пароль или пользователя не существует",
         );
       }
     } else {

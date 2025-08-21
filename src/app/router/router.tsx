@@ -9,38 +9,37 @@ import { BookPage } from "@/pages/book";
 import { NotFound } from "@/pages/not-found";
 
 export const router = createBrowserRouter([
-    {
-        element: <AuthWrapper />,
-        children: [
-            {
-                index: true,
-                element: <Navigate to={Routes.PROFILE} replace />
-            },
-            {
-                path: Routes.PROFILE,
-                element: <Profile />
-            },
-            {
-                path: Routes.BOOKS,
-                element: <Books />
-            },
-            {
-                path: Routes.SIGNIN,
-                element: <SignIn />
-            },
-            {
-                path: Routes.SIGNUP,
-                element: <SignUp />
-            },
-            {
-                path: Routes.BOOK,
-                element: <BookPage />
-            },
-        ],
-
-    },
-    {
-        path: "*",
-        element: <NotFound />
-    }
-])
+  {
+    element: <AuthWrapper />,
+    children: [
+      {
+        index: true,
+        element: <Navigate to={Routes.PROFILE} replace />,
+      },
+      {
+        path: Routes.PROFILE,
+        element: <Profile />,
+      },
+      {
+        path: Routes.BOOKS,
+        element: <Books />,
+      },
+      {
+        path: Routes.SIGNIN,
+        element: <SignIn />,
+      },
+      {
+        path: Routes.SIGNUP,
+        element: <SignUp />,
+      },
+      {
+        path: Routes.BOOK,
+        element: <BookPage />,
+      },
+    ],
+  },
+  {
+    path: "*",
+    element: <NotFound />,
+  },
+]);

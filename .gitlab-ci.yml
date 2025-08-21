@@ -10,10 +10,22 @@ install:
   artifacts:
     paths:
       - node_modules/
-lint: 
+lint:
   stage: lint
   script:
-    - npm run lint 
+    - npm run lint
+  dependencies:
+    - install
+check-ts:
+  stage: lint
+  script:
+    - npm run lint:ts
+  dependencies:
+    - install
+format-code:
+  stage: lint
+  script:
+    - npm run format-code
   dependencies:
     - install
 build:
@@ -22,7 +34,7 @@ build:
   dependencies:
     - install
   artifacts:
-    paths: 
+    paths:
       - dist/
 pages:
   stage: deploy
