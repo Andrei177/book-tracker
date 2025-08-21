@@ -1,16 +1,60 @@
-import { BooksList, useBooksStore } from "@/entities/book";
+import { BooksList, fetchBooks, useBooksStore } from "@/entities/book";
 import { Card, CardContent, Input, Loader } from "@/shared";
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 export const Books = () => {
-    const { books, isLoading } = useBooksStore();
+    const { books, isLoading, setBooks } = useBooksStore();
     const [searchQuery, setSearchQuery] = useState("");
 
     const filteredBooks = useMemo(() => books.filter(book =>
         book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         book.authorName.toLowerCase().includes(searchQuery.toLowerCase())
     ), [searchQuery, books]);
+
+    const observableRef = useRef(null);
+    const [isAllBooks, setIsAllBooks] = useState(false);
+    const [isLoadingNewBooks, setIsLoadingNewBooks] = useState(false);
+
+    const limit = 6;
+
+    useEffect(() => {
+        const observableElement = observableRef.current;
+        if (!observableElement) return;
+
+        const options = {
+            root: null,
+            rootMargin: "0px",
+            scrollMargin: "0px",
+            threshold: 1.0,
+        };
+
+        const callback: IntersectionObserverCallback = (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting && !isAllBooks) {
+                    if (books[books.length - 1]) {
+                        setIsLoadingNewBooks(true);
+                        fetchBooks(limit, books[books.length - 1].bookId)
+                            .then(res => {
+                                setBooks([...books, ...res.books]);
+                                setIsAllBooks(res.isAll);
+                            })
+                            .catch(err => toast(err.message))
+                            .finally(() => setIsLoadingNewBooks(false))
+                    }
+                }
+            });
+        };
+
+        const observer = new IntersectionObserver(callback, options);
+        observer.observe(observableElement);
+
+        return () => {
+            observer.unobserve(observableElement);
+        }
+
+    }, [books, setBooks, isAllBooks])
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8">
@@ -36,12 +80,19 @@ export const Books = () => {
                     </div>
                 </div>
                 <Card>
-                    <CardContent className="p-6">
+                    <CardContent className="p-6 pb-0">
                         {
                             isLoading
                                 ? <Loader />
                                 : <BooksList books={filteredBooks} />
                         }
+                        <div ref={observableRef} className="h-3 w-full" />
+                        {isLoadingNewBooks && <Loader />}
+                        {isAllBooks && (
+                            <p className="text-muted-foreground text-center">
+                                Вы долистали до конца
+                            </p>
+                        )}
                     </CardContent>
                 </Card>
             </div>

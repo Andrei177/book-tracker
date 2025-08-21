@@ -59,8 +59,8 @@ export const BookPage = () => {
             addUserBook(newUserBook);
             setUserBookInfo(newUserBook);
             toast("✅Книга успешно добавлена в Вашу коллекцию");
-        } catch (error) {
-            console.error("Ошибка при добавлении книги:", error);
+        } catch {
+
             toast("❌Не удалось добавить книгу в коллекцию");
         }
         finally {
@@ -98,8 +98,7 @@ export const BookPage = () => {
                 totalRatings: newTotal
             })
             toast("✅Статус чтения книги успешно изменён")
-        } catch (error) {
-            console.error("Ошибка при изменении статуса:", error);
+        } catch {
             toast("❌Не удалось изменить статус книги, попробуйте ещё раз");
         }
         finally {
@@ -137,8 +136,7 @@ export const BookPage = () => {
 
             setShowRatingModal(false);
             toast("✅Оценка книги прошла успешно");
-        } catch (error) {
-            console.error("Ошибка при оценке книги:", error);
+        } catch {
             toast("❌Не удалось оценить книгу");
         }
         finally {

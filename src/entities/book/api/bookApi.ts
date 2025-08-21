@@ -11,7 +11,6 @@ import {
   runTransaction,
   addDoc,
   Query,
-  QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { FirebaseError } from "firebase/app";
 import { db } from "@/shared";
@@ -26,23 +25,32 @@ interface UserBookDocData extends Omit<UserBook, "id" | "bookDetails"> {
 
 export const fetchBooks = async (
   itemsPerPage: number,
-  lastVisibleDoc?: QueryDocumentSnapshot<BookDocData> | null
+  lastVisibleBookId?: string
 ) => {
   try {
     const booksRef = collection(db, "books");
     let q: Query<BookDocData>;
 
-    if (lastVisibleDoc) {
+    if (lastVisibleBookId) {
+      const bookRef = doc(db, "books", lastVisibleBookId);
+      const bookSnap = await getDoc(bookRef);
       q = query(
         booksRef,
-        startAfter(lastVisibleDoc),
+        startAfter(bookSnap),
         limit(itemsPerPage)
       ) as Query<BookDocData>;
     } else {
       q = query(booksRef, limit(itemsPerPage)) as Query<BookDocData>;
     }
 
+    let isAll = false;
+
     const querySnapshot = await getDocs(q);
+
+    if (querySnapshot.empty || querySnapshot.size < itemsPerPage) {
+      isAll = true;
+    }
+
     const books: Book[] = [];
 
     querySnapshot.forEach((doc) => {
@@ -54,14 +62,13 @@ export const fetchBooks = async (
 
     return {
       books,
-      lastVisible: querySnapshot.docs[querySnapshot.docs.length - 1] || null,
+      isAll,
     };
   } catch (err) {
     if (err instanceof FirebaseError) {
       throw new Error(`❌Ошибка загрузки книг: ${err.message}`);
-    } else {
-      throw new Error("❌Непредвиденная ошибка при загрузке книг");
     }
+    throw new Error("❌Непредвиденная ошибка при загрузке книг");
   }
 };
 
@@ -130,14 +137,6 @@ export const rateBook = async (
       totalRates = bookData.totalRatings || 0;
 
       newAvg = (currentAvg * totalRates + rating) / (totalRates + 1);
-
-      // if (isUpdate) {
-      //   newTotal = totalRates;
-      //   newAvg = (currentAvg * totalRates - oldRating + rating) / totalRates;
-      // } else {
-      //   newTotal = totalRates + 1;
-      //   newAvg = (currentAvg * totalRates + rating) / newTotal;
-      // }
 
       transaction.update(bookRef, {
         avgRating: Number(newAvg.toFixed(1)),

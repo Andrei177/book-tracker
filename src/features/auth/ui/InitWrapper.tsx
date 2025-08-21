@@ -28,7 +28,7 @@ export const InitWrapper = ({ children }: PropsWithChildren) => {
                 }
             }
         }
-        const getFirstUserBooks = async () => {
+        const getUserBooks = async () => {
             if (isAuth) {
                 try {
                     const response = await fetchUserBooks(email);
@@ -46,7 +46,7 @@ export const InitWrapper = ({ children }: PropsWithChildren) => {
         }
 
         getFirstBooks();
-        getFirstUserBooks();
+        getUserBooks();
     }, [isAuth, email, setBooks, setUserBooks, setIsLoading, setIsUserBooksLoading])
 
     return (
