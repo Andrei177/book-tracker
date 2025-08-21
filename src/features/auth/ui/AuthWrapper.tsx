@@ -1,4 +1,4 @@
-import { auth, Routes, Toaster } from "@/shared";
+import { auth, Routes, Toaster, useGoogleAnalytics } from "@/shared";
 import { onAuthStateChanged } from "firebase/auth";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
@@ -37,6 +37,8 @@ export const AuthWrapper = () => {
       unsubscribe();
     };
   }, [pathname, navigate, setEmail, setIsAuth]);
+
+  useGoogleAnalytics();
 
   if (isLoading) {
     return (

@@ -20,3 +20,5 @@ export { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 export { StarRating } from "./ui/star-rating";
 export { Loader } from "./ui/loader";
 export { Modal } from "./ui/modal";
+
+export { useGoogleAnalytics } from "./hooks/useGoogleAnalytics";
