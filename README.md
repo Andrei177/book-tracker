@@ -2,4 +2,4 @@
 
 # Веб-приложение BookTracker
 
-# Ссылка https://andrei177.github.io/course-work/
+# Ссылка https://book-tracker-react.netlify.app/
